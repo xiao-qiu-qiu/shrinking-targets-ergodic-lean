@@ -1,0 +1,84 @@
+\documentclass[11pt,a4paper]{ctexart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\setlength{\emergencystretch}{2em}
+\newtheorem{theorem}{定理}
+\title{沿收缩靶命中时刻的遍历平均：次缺项性与 $L^1$ 边界\\{\large（无条件 Lean 4.36.0 形式化中文导读与定理全录）}}
+\author{研究手稿中文版 --- 无条件 Lean 4.36.0 纯 Mathlib 形式化}
+\date{2026年12月15日}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+本文研究实数伸缩序列 $u_n y \bmod 1$ 命中长度为 $n^{-a}$ 的收缩靶 $I_n \subset \mathbb{T}$ 的命中时刻集合 $\Lambda_y = \{n \ge 1 : \{u_n y\} \in I_n\}$ 所诱导的遍历平均。对任意 $0 < a < 1$ 与满足次缺项增长条件 $u_{n+1}/u_n \ge 1 + c n^{-\delta}$（$0 \le \delta < 1$）的正实数列，几乎所有 $y \in [0,1]$ 的命中时刻都是所有保概率系统、所有 $1 < p \le \infty$ 上的普适逐点与 $L^p$ 好遍历序列；当 $\delta = 0$（严格缺项）且 $0 < a < 1/2$ 时，该结论推广到 $L^1$。相反，对任意趋于零的非负数列 $\eta_n \to 0$，存在满足 $u_{n+1}/u_n \ge 1 + \eta_n$ 且对每个 $\delta > 0$ 均满足次缺项条件的正整数列 $(u_n)$、固定 Bernoulli 移位与非负可积函数 $f \in L^1$，使得几乎处处的 $y$ 与几乎处处的轨道点上平均值的上极限为 $+\infty$。此外，我们的度量估计推广到具有对数 Fourier 衰减的奇异概率测度，给出任意子集交的渐近计数与质量维数公式。以上三个主定理完整回答了 Saavedra-Araya（\textit{Int.\ Math.\ Res.\ Not.} 2026, rnag194）的 Question~3，并已全部在 \textbf{Lean~4.36.0} 中基于纯 Mathlib 无条件形式化验证。
+\end{abstract}
+
+\section{研究背景与核心结论}
+
+设 $\mathbb{T} = \mathbb{R}/\mathbb{Z}$，对每个 $n \ge 1$，设 $I_n \subset [0,1)$ 为至多 $L$ 个区间之并，总 Lebesgue 测度为 $p_n = n^{-a}$（$0 < a < 1$）。记命中集合 $\Lambda_y = \{n \ge 1 : \{u_n y\} \in I_n\}$。称正实数列 $(u_n)$ 为 $\delta$-次缺项（$\delta$-sublacunary），若存在 $c > 0$ 使得
+\[
+  \frac{u_{n+1}}{u_n} \ge 1 + c\, n^{-\delta} \qquad (\forall\, n \ge 1).
+\]
+当 $\delta = 0$ 时称为严格缺项（lacunary）。Saavedra-Araya（IMRN 2026, Theorems 1.6 \& 1.10）在 $a + \delta < 1$ 下得到了全集计数渐近，在 $2a + \delta < 1$ 下得到了普适逐点 $L^2$ 收敛，并在 Question~3 中追问：
+\begin{enumerate}
+  \item 是否可在更宽的 $(a,\delta)$ 范围内得到 $L^p$（$p > 1$）普适逐点遍历定理？
+  \item 在 $L^1$ 端点处，能否得到同样的普适逐点遍历收敛？
+\end{enumerate}
+
+本文给出 Question~3 两部分的完整回答（完整英文证明见仓库内 \texttt{paper/shrinking\_targets\_paper.pdf}）：
+
+\begin{theorem}[普适 $L^p$ 与缺项 $L^1$ 遍历定理；Lean 入口 \texttt{ST.universal\_ergodic}]
+设 $0 < a < 1$，$0 \le \delta < 1$，且正实数列 $(u_n)$ 满足 $u_{n+1}/u_n \ge 1 + c n^{-\delta}$。预先固定 $(u_n)$ 与区间并靶列 $(I_n)$。对 Lebesgue 几乎处处的 $y \in [0,1]$，命中集合 $\Lambda_y$ 无穷，其严格递增枚举 $(b_k)_{k \ge 0}$ 对\textbf{任意}保概率动力系统 $(Z,\mu,T)$、\textbf{任意} $1 < p \le \infty$ 以及\textbf{任意}实值或复值函数 $f \in L^p(\mu)$，均有
+\[
+  \frac{1}{K}\sum_{k=0}^{K-1} f(T^{b_k} z) \longrightarrow \mathbb{E}_\mu(f \mid \mathcal{I}_T)(z) \qquad (\mu\text{-a.e. } z),
+\]
+其中 $\mathcal{I}_T$ 为 $T$-不变 $\sigma$-代数；且对有限 $p$ 同时在 $L^p(\mu)$ 范数下收敛。进一步，当 $\delta = 0$ 且 $0 < a < 1/2$ 时，上述逐点与 $L^1$ 范数收敛对 $p = 1$ 同样成立。
+\end{theorem}
+
+\begin{theorem}[任意缓减相对间隙下的 $L^1$ 反例；Lean 入口 \texttt{ST.bernoulli\_counterexample}]
+对任意 $0 < a < 1$ 与任意趋于 $0$ 的非负数列 $\eta_n \to 0$，存在严格递增的正整数列 $(u_n)$ 满足 $u_{n+1}/u_n \ge 1 + \eta_n$ 且对\textbf{所有} $\delta > 0$ 均满足次缺项条件（常数 $c$ 依赖 $\delta$）；对靶 $I_n = [0, n^{-a})$，存在先于 $y$ 选定的固定双侧 Bernoulli 移位 $(Z,\mu,T)$ 与非负可积函数 $f \in L^1(\mu)$，使得对几乎处处的 $y \in [0,1]$ 与 $\mu$-几乎处处的 $z \in Z$，
+\[
+  \limsup_{K\to\infty} \frac{1}{K}\sum_{k=0}^{K-1} f(T^{b_k} z) = +\infty.
+\]
+\end{theorem}
+
+\begin{theorem}[奇异测度计数误差与质量维数；Lean 入口 \texttt{ST.fourier\_counting}]
+在上述次缺项假设下，设 $\nu$ 为 $\mathbb{R}$ 上任意概率测度，其实频 Fourier 变换满足
+\[
+  |\widehat{\nu}(t)| \ll \bigl(\log(2 + |t|)\bigr)^{-(1+a)/(1-\delta)}.
+\]
+对预先固定的任意集合 $A \subset \mathbb{N}$，记 $S_A(M) = \sum_{n \in A,\, 1 \le n \le M} n^{-a}$。则对 $\nu$-几乎处处的 $y$ 与任意 $\varepsilon > 0$，当 $M$ 充分大时有
+\[
+  \bigl||\Lambda_y \cap A \cap [1,M]| - S_A(M)\bigr| \le M^\varepsilon \sqrt{1 + S_A(M)}.
+\]
+由此推出 $\Lambda_y \cap A$ 的上质量维数等于 $\max(\overline{d}(A) - a, 0)$；若 $A$ 的质量维数存在，则交集的质量维数亦存在；若 $\overline{d}(A) < a$，则 $\Lambda_y \cap A$ 几乎必然有限。
+\end{theorem}
+
+\section{核心证明路线概览}
+
+\begin{enumerate}
+  \item \textbf{近有理比值短闭路迹估计}（\texttt{STWalkArithmetic}, \texttt{STWalkTrace}, \texttt{STSpectralFinite}）：针对非整数伸缩比，不再分解 $u_i$ 本身，而是在短闭路中施加乘法一致性，利用除数函数加权和 $D_{q+1}(M) \le D_q(M)^2$ 控制任意固定阶矩，得到普适平方根方差界。
+  \item \textbf{靶端点平滑与二进块极大计数}（\texttt{STApprox}, \texttt{STBoundary}, \texttt{STMaxCount}）：用 Dirichlet 核隔离靶端点邻域并按右端预期质量归一，直接推出 Theorem~3 的奇异测度计数与质量维数公式。
+  \item \textbf{整块条件截断、迁移与弱 $(1,1)$ 界}（\texttt{STUniversal}, \texttt{STWeak}, \texttt{STBirkhoff}）：把伸缩子序列的平均与经典 Birkhoff 遍历平均对比，借由二进壳上的 $L^2$ 算子范数与 $\delta=0, a<1/2$ 下的整块截断建立逐点与 $L^p$ 收敛（Theorem~1）。
+  \item \textbf{二进区间除数重数与嵌套网格独立包}（\texttt{STBad}, \texttt{STBernoulli}）：利用二进区间 $[M+1, 2M]$ 内除数重数的高尾分布构造带嵌套整数倍尺度的独立成功包，再与先选定的双侧 Bernoulli 移位耦合，在任意 $\eta_n \to 0$ 条件下触发 $L^1$ 无界尖峰（Theorem~2）。
+\end{enumerate}
+
+\section{Lean 4.36.0 机检审计与独立离线回放}
+\begingroup\sloppy
+本项目在 \textbf{Lean~4.36.0}（提交 \texttt{611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9}）与锁定版本 \textbf{Mathlib}（提交 \texttt{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}）下完成纯库形式化，不依赖任何第三方数学库或未证假设。
+
+\begin{itemize}
+  \item \textbf{规模与静态审计}：共 80 个证明模块、1,263 条声明（含 983 条定理），零 \texttt{sorry}、零自定义公理；全部三个顶层陈述（\texttt{ST.universal\_ergodic}、\texttt{ST.bernoulli\_counterexample}、\texttt{ST.fourier\_counting}）的声明类型中\textbf{零项目自定义常量}，传递公理严格为 $\{\texttt{propext},\,\texttt{Classical.choice},\,\texttt{Quot.sound}\}$。
+  \item \textbf{独立内核离线导出}：\texttt{shrinking-targets.jsonl}（448,715,795 字节，含 46,558 条导出定理记录），SHA-256 为：\\
+    \texttt{\scriptsize 93262de28b28a76f6ee09f46b7142be9b465eadb6d4e775a6f8aed6b3482c897}
+  \item \textbf{零依赖复验命令}：下载 Release 中不含任何可执行文件的跨平台内核包 \texttt{ShrinkingTargets-4.36.0-kernel.zip}（69.92~MB），配合官方 Lean~4.36.0 与 Python~3.10+ 在空环境下运行：\\
+    \texttt{python -B verify/replay.py --bin /path/to/lean-4.36.0/bin}\\
+    看到 \texttt{Lean default kernel accepts the solution} 与 \texttt{leanchecker exit 0} 即表示默认内核独立验签通过。
+\end{itemize}
+
+\section*{AI 贡献声明}
+本研究通过人机协作完成。核心数学证明与纯 Mathlib 的 Lean~4 形式化工作\textbf{主要由 AI 系统完成}（GPT-6.3-Astra，经由 Dots 与 Codex）；Gemini~4~Neon（经由 Antigravity）协助完成独立反作弊审计、无二进制跨平台验算包封装、论文排版编辑、中文版编写与仓库整理。人类作者负责选题定向、工作流编排、独立复核及学术规范把关，并对公开发布的全部内容负责。
+\endgroup
+
+\end{document}

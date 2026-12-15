@@ -1,0 +1,8 @@
+*.aux
+*.log
+*.out
+*.toc
+*.jsonl
+*.zip
+__pycache__/
+.lake/
